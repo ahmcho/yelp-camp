@@ -19,9 +19,8 @@ var commentRoutes 	 = require("./routes/comments"),
 	authRoutes 		 = require("./routes/index");
 app.locals.moment = require("moment");
 
-console.log(process.env.DATABASEURL);
-mongoose.connect("mongodb+srv://ahmcho:operation1994K@wdb-md-j4t7f.gcp.mongodb.net/yelp_camp_v16_d?retryWrites=true&w=majority", {useNewUrlParser: true,useUnifiedTopology: true});
-//mongoose.connect("mongodb://localhost:27017/yelp_camp_v15", {useNewUrlParser: true,useUnifiedTopology: true});
+mongoose.connect(process.env.DATABASEURL, {useNewUrlParser: true,useUnifiedTopology: true});
+//mongoose.connect(process.env.DATABASEURL, {useNewUrlParser: true,useUnifiedTopology: true});
 //mongodb+srv://ahmcho:operation1994K@wdb-md-j4t7f.gcp.mongodb.net/yelp_camp_v16_d?retryWrites=true&w=majority
 app.use(bodyParser.urlencoded({extended: true}));
 app.set('view engine', 'ejs');
