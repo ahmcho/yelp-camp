@@ -1,0 +1,26 @@
+<!-- users/show [User page] !-->
+<% include ../partials/header %>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <img src="<%= user.avatar %>" class="card-img-top" alt="...">
+                <div class="card-body">
+                    <h5 class="card-title"><%= user.firstName + " " + user.lastName %></h5>
+                    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Vero voluptates veritatis, ex accusantium ipsa quis harum cumque magnam iste cum eius accusamus totam, expedita, inventore perferendis ipsum. Atque veniam deserunt, vitae. Voluptatum dignissimos doloremque, accusantium optio dicta earum nobis qui quidem! Perspiciatis sit itaque, aliquid ipsam quidem a delectus sunt cum quasi voluptatem veritatis doloribus recusandae tempora maiores, blanditiis quis doloremque aperiam atque molestiae vitae! Deserunt nostrum sit et in dolorum facilis, ut, ipsa corporis earum adipisci, distinctio, unde est sequi qui eum expedita obcaecati.</p>
+                </div>
+                <div class="card-body">
+                    <a href="mailto:<%=  user.email %>" class="card-link">
+                        <%=  user.email %>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <h3><%= user.username %>'s campgrounds	<span class="badge badge-dark"><%= campgrounds.length %></span>
+		<ul>
+			<%  campgrounds.forEach(function(campground) { %>
+			<li><a href="/campgrounds/<%= campground.id %>"><%= campground.name %></a></li>
+			<% }); %>
+		</ul>
+</div>
+<% include ../partials/footer %>

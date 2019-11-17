@@ -1,0 +1,46 @@
+<% include ../partials/header %> 
+
+     <header class="jumbotron">
+         <div class="container">
+             <h1><span class="glyphicon glyphicon-tent"></span> Welcome To <i class="fas fa-campground"></i> YelpCamp!</h1>
+             <p>View our hand-picked campgrounds from all over the world</p>
+             <p>
+                <a class="btn btn-primary btn-lg" href="/campgrounds/new"><i class="fas fa-plus-square"></i> Add New Campground</a>
+             </p>
+              <p>
+              <form action="/campgrounds" method="GET" class="form-inline" id="campground-search">
+                <div class="form-group">
+					<div class="input-group-prepend">
+						<span class="input-group-text" id="addon-wrapping">&#xf002;</span>
+					</div>
+                  <input type="text" name="search" placeholder="Campground search..." class="form-control">
+                </div>
+              </form>
+             </p>
+         </div>
+     </header>
+     
+     <div class="row text-center" id="campground-grid">
+        <% campgrounds.forEach(function(campground){ %>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card">
+                  <img class="card-img-top" src="<%= campground.image %>" alt="<%= campground.name %>">
+                  <div class="card-body">
+                    <h5 class="card-title"><%= campground.name %></h5>
+					 <% if (campground.rating === 0) { %>
+					<em>No reviews yet.</em>
+					<% } else { %>
+						<span class="fas fa-star checked"></span>
+						<span class="fas fa-star <% if (campground.rating > 1.5) { %> checked <% } %>"></span>
+						<span class="fas fa-star <% if (campground.rating > 2.5) { %> checked <% } %>"></span>
+						<span class="fas fa-star <% if (campground.rating > 3.5) { %> checked <% } %>"></span>
+						<span class="fas fa-star <% if (campground.rating > 4.5) { %> checked <% } %>"></span>
+					<% } %>
+                    <a href="/campgrounds/<%= campground._id %>" target="_blank" class="btn btn-primary"><i class="fas fa-info-circle"></i> More Info</a>
+                  </div>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+
+<% include ../partials/footer %>
