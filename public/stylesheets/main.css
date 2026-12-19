@@ -21,9 +21,13 @@
   cursor: pointer;
   transition: color .15s ease-in-out;
 }
-.star-rating label:hover,
-.star-rating label:hover ~ label,
-.star-rating input:checked ~ label {
+/* the chosen rating is lit only while the pointer is off the group */
+.star-rating:not(:hover) input:checked ~ label {
+  color: #ffc107;
+}
+/* while hovering, preview the rating under the pointer */
+.star-rating:hover label:hover,
+.star-rating:hover label:hover ~ label {
   color: #ffc107;
 }
 .star-rating input:focus-visible ~ label {

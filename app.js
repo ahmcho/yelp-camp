@@ -18,6 +18,10 @@ var commentRoutes 	 = require("./routes/comments"),
 	campgroundRoutes = require("./routes/campgrounds"),
 	authRoutes 		 = require("./routes/index");
 app.locals.moment = require("moment");
+// version for cache-busting static assets: changes whenever the files change
+app.locals.assetVersion = ["stylesheets/main.css", "javascripts/main.js"].map(function(file){
+	return Math.floor(require("fs").statSync(__dirname + "/public/" + file).mtimeMs);
+}).join("-");
 
 mongoose.connect(process.env.DATABASEURL, {useNewUrlParser: true,useUnifiedTopology: true});
 //mongoose.connect(process.env.DATABASEURL, {useNewUrlParser: true,useUnifiedTopology: true});

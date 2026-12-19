@@ -72,8 +72,24 @@
       if (!form.checkValidity()) {
         event.preventDefault();
         event.stopPropagation();
+        // show the browser's message for controls Bootstrap cannot style, such as the star group
+        form.reportValidity();
       }
       form.classList.add("was-validated");
     });
   });
+
+  // Star rating: keep the "N of 5 stars" text in step with the chosen star.
+  var ratingText = document.getElementById("rating-text");
+  var ratingInputs = document.querySelectorAll('input[name="review[rating]"]');
+  if (ratingText && ratingInputs.length) {
+    var describeRating = function () {
+      var checked = document.querySelector('input[name="review[rating]"]:checked');
+      ratingText.textContent = checked ? checked.value + " of 5 stars" : "Select a rating";
+    };
+    ratingInputs.forEach(function (input) {
+      input.addEventListener("change", describeRating);
+    });
+    describeRating();
+  }
 })();
