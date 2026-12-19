@@ -48,3 +48,6 @@ desktop.ini
 
 # Stray binaries
 a.out
+
+# Uploaded campground images
+public/uploads/
