@@ -21,7 +21,7 @@
         </p>
         <hr>
         <p class="card-text"><%= campground.description %></p>
-        <% if(currentUser && campground.author.id.equals(currentUser._id) || currentUser && currentUser.isAdmin){ %>
+        <% if(currentUser && campground.author && campground.author.id && campground.author.id.equals(currentUser._id) || currentUser && currentUser.isAdmin){ %>
         <a class="btn btn-warning" href="/campgrounds/<%= campground._id %>/edit"><i class="far fa-edit"></i> Edit</a>
         <form action="/campgrounds/<%= campground._id %>?_method=DELETE" method="POST" class="delete-form">
           <button class="btn btn-danger"><i class="fas fa-trash"></i> Delete</button>
@@ -102,7 +102,7 @@
                 <div class="float-right">
                   <p><%= moment(comment.createdAt).fromNow() %></p>
                   
-                  <% if(currentUser && comment.author.id.equals(currentUser._id) || currentUser && currentUser.isAdmin){ %>
+                  <% if(currentUser && comment.author && comment.author.id && comment.author.id.equals(currentUser._id) || currentUser && currentUser.isAdmin){ %>
                   <div class="float-right">
                     <a href="/campgrounds/<%=campground._id%>/comments/<%=comment._id%>/edit" class="btn btn-sm btn-warning"><i class="far fa-edit"></i> EDIT</a>
                     <form class="delete-form" action="/campgrounds/<%=campground._id%>/comments/<%=comment._id%>?_method=DELETE" method="POST">

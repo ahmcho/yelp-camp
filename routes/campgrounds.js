@@ -7,32 +7,46 @@ var Review = require("../models/review");
 var middleware = require("../middleware");
 var imageUpload = require("../middleware/imageUpload");
 
-//INDEX - show all campgrounds
+//INDEX - show campgrounds one page at a time
 router.get("/", function(req, res){
-    var noMatch = null;
-    if(req.query.search) {
-        const regex = new RegExp(escapeRegex(req.query.search), 'gi');
-        // Get all campgrounds from DB
-        Campground.find({name: regex}, function(err, allCampgrounds){
-           if(err){
-               console.log(err);
-           } else {
-              if(allCampgrounds.length < 1) {
-                  noMatch = "No campgrounds match that query, please try again.";
-              }
-              res.render("campgrounds/index",{campgrounds:allCampgrounds, noMatch: noMatch, page: 'campgrounds'});
-           }
-        });
-    } else {
-        // Get all campgrounds from DB
-        Campground.find({}, function(err, allCampgrounds){
-           if(err){
-               console.log(err);
-           } else {
-              res.render("campgrounds/index",{campgrounds:allCampgrounds, noMatch: noMatch, page: 'campgrounds'});
-           }
-        });
-    }
+    var PER_PAGE = 12;
+    var search = req.query.search || "";
+    var query = search ? {name: new RegExp(escapeRegex(search), 'i')} : {};
+    var requestedPage = Math.max(parseInt(req.query.page, 10) || 1, 1);
+
+    Campground.countDocuments(query, function(err, count){
+        if(err){
+            console.log(err);
+            return res.redirect("/campgrounds");
+        }
+        var totalPages = Math.max(Math.ceil(count / PER_PAGE), 1);
+        var currentPage = Math.min(requestedPage, totalPages);
+        // only the fields the index page shows, as plain objects
+        Campground.find(query)
+            .select("name image rating")
+            .sort({_id: -1})
+            .skip((currentPage - 1) * PER_PAGE)
+            .limit(PER_PAGE)
+            .lean()
+            .exec(function(err, campgrounds){
+                if(err){
+                    console.log(err);
+                    return res.redirect("/campgrounds");
+                }
+                var noMatch = null;
+                if(search && count < 1) {
+                    noMatch = "No campgrounds match that query, please try again.";
+                }
+                res.render("campgrounds/index", {
+                    campgrounds: campgrounds,
+                    noMatch: noMatch,
+                    search: search,
+                    currentPage: currentPage,
+                    totalPages: totalPages,
+                    page: 'campgrounds'
+                });
+            });
+    });
 });
 
 //CREATE  - add new campground
