@@ -1,27 +1,55 @@
-<!-- users/show [User page] !-->
 <% include ../partials/header %>
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card">
-                <img src="<%= user.avatar %>" class="card-img-top" alt="...">
-                <div class="card-body">
-                    <h5 class="card-title"><%= user.firstName + " " + user.lastName %></h5>
-                    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Vero voluptates veritatis, ex accusantium ipsa quis harum cumque magnam iste cum eius accusamus totam, expedita, inventore perferendis ipsum. Atque veniam deserunt, vitae. Voluptatum dignissimos doloremque, accusantium optio dicta earum nobis qui quidem! Perspiciatis sit itaque, aliquid ipsam quidem a delectus sunt cum quasi voluptatem veritatis doloribus recusandae tempora maiores, blanditiis quis doloremque aperiam atque molestiae vitae! Deserunt nostrum sit et in dolorum facilis, ut, ipsa corporis earum adipisci, distinctio, unde est sequi qui eum expedita obcaecati.</p>
-                </div>
-                <div class="card-body">
-                    <a href="mailto:<%=  user.email %>" class="card-link">
-                        <%=  user.email %>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-8">
-            <h3><%= user.username %>'s campgrounds	<span class="badge badge-dark"><%= campgrounds.length %></span></h3>
-		<ul>
-			<%  campgrounds.forEach(function(campground) { %>
-			<li><a href="/campgrounds/<%= campground.id %>"><%= campground.name %></a></li>
-			<% }); %>
-		</ul>
-	</div>
+<% var fullName = [user.firstName, user.lastName].filter(Boolean).join(' '); %>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body p-4">
+        <% if (user.avatar) { %>
+          <img src="<%= user.avatar %>" class="rounded-circle object-fit-cover mb-3" width="112" height="112" alt="<%= user.username %>">
+        <% } else { %>
+          <i class="fas fa-user-circle display-1 text-body-tertiary mb-3" aria-hidden="true"></i>
+        <% } %>
+        <h1 class="h4 mb-1"><%= user.username %></h1>
+        <% if (fullName) { %>
+          <p class="text-body-secondary mb-3"><%= fullName %></p>
+        <% } %>
+        <% if (user.email) { %>
+          <a class="btn btn-outline-primary btn-sm" href="mailto:<%= user.email %>"><i class="fas fa-envelope me-1"></i>Email</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 mb-0"><%= user.username %>'s campgrounds</h2>
+      <span class="badge rounded-pill text-bg-secondary"><%= total.toLocaleString('en-US') %></span>
+    </div>
+
+    <% if (campgrounds.length === 0) { %>
+      <p class="text-body-secondary">No campgrounds yet.</p>
+    <% } else { %>
+      <div class="row row-cols-2 row-cols-md-3 g-3">
+        <% campgrounds.forEach(function(campground){ %>
+          <div class="col">
+            <a class="card h-100 shadow-sm card-lift text-decoration-none text-reset" href="/campgrounds/<%= campground._id %>">
+              <div class="ratio ratio-4x3 rounded-top overflow-hidden">
+                <img src="<%= campground.image %>" class="card-img-top" alt="<%= campground.name %>" loading="lazy">
+              </div>
+              <div class="card-body p-3">
+                <span class="fw-semibold text-truncate d-block"><%= campground.name %></span>
+                <small class="text-body-secondary">$<%= campground.price %> / night</small>
+              </div>
+            </a>
+          </div>
+        <% }); %>
+      </div>
+      <% if (total > campgrounds.length) { %>
+        <p class="small text-body-secondary mt-3">Showing the latest <%= campgrounds.length %> of <%= total.toLocaleString('en-US') %>.</p>
+      <% } %>
+    <% } %>
+  </div>
 </div>
+
 <% include ../partials/footer %>

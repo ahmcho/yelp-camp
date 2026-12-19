@@ -1,67 +1,100 @@
-<% include ../partials/header %> 
+<% include ../partials/header %>
 
-     <header class="jumbotron">
-         <div class="container">
-             <h1>Welcome To <i class="fas fa-campground"></i> YelpCamp!</h1>
-             <p>View our hand-picked campgrounds from all over the world</p>
-             <p>
-                <a class="btn btn-primary btn-lg" href="/campgrounds/new"><i class="fas fa-plus-square"></i> Add New Campground</a>
-             </p>
-              <p>
-              <form action="/campgrounds" method="GET" class="form-inline" id="campground-search">
-                <div class="form-group input-group">
-					<div class="input-group-prepend">
-						<span class="input-group-text" id="addon-wrapping"><i class="fas fa-search"></i></span>
-					</div>
-                  <input type="text" name="search" value="<%= search %>" placeholder="Campground search..." class="form-control">
-                </div>
-              </form>
-             </p>
-         </div>
-     </header>
-     
-     <div class="row text-center" id="campground-grid">
-        <% campgrounds.forEach(function(campground){ %>
-            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                <div class="card">
-                  <img class="card-img-top" src="<%= campground.image %>" alt="<%= campground.name %>">
-                  <div class="card-body">
-                    <h5 class="card-title"><%= campground.name %></h5>
-					 <% if (campground.rating === 0) { %>
-					<em>No reviews yet.</em>
-					<% } else { %>
-						<span class="fas fa-star checked"></span>
-						<span class="fas fa-star <% if (campground.rating > 1.5) { %> checked <% } %>"></span>
-						<span class="fas fa-star <% if (campground.rating > 2.5) { %> checked <% } %>"></span>
-						<span class="fas fa-star <% if (campground.rating > 3.5) { %> checked <% } %>"></span>
-						<span class="fas fa-star <% if (campground.rating > 4.5) { %> checked <% } %>"></span>
-					<% } %>
-                    <a href="/campgrounds/<%= campground._id %>" target="_blank" class="btn btn-primary"><i class="fas fa-info-circle"></i> More Info</a>
-                  </div>
-                </div>
-            </div>
-        <% }); %>
+<section class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-4 p-md-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h1 class="h2 fw-bold mb-1">Find your next campsite</h1>
+        <p class="text-body-secondary mb-0">Hand-picked campgrounds from all over the world.</p>
+      </div>
+      <% if (currentUser) { %>
+        <a class="btn btn-primary flex-shrink-0" href="/campgrounds/new"><i class="fas fa-plus me-1"></i>Add campground</a>
+      <% } %>
     </div>
 
-    <% if (noMatch) { %>
-        <p class="text-center"><%= noMatch %></p>
-    <% } %>
+    <form action="/campgrounds" method="GET" role="search">
+      <label for="campground-search" class="visually-hidden">Search campgrounds by name</label>
+      <div class="input-group input-group-lg">
+        <span class="input-group-text"><i class="fas fa-search" aria-hidden="true"></i></span>
+        <input id="campground-search" class="form-control" type="search" name="search" value="<%= search %>" placeholder="Search by name">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <% if (search) { %>
+          <a class="btn btn-outline-secondary" href="/campgrounds">Clear</a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</section>
 
-    <% if (totalPages > 1) {
-        var pageQuery = search ? "search=" + encodeURIComponent(search) + "&" : ""; %>
-        <nav aria-label="Campground pages">
-            <ul class="pagination justify-content-center">
-                <li class="page-item <% if (currentPage <= 1) { %>disabled<% } %>">
-                    <a class="page-link" href="/campgrounds?<%= pageQuery %>page=<%= currentPage - 1 %>">Previous</a>
-                </li>
-                <li class="page-item disabled">
-                    <span class="page-link">Page <%= currentPage %> of <%= totalPages %></span>
-                </li>
-                <li class="page-item <% if (currentPage >= totalPages) { %>disabled<% } %>">
-                    <a class="page-link" href="/campgrounds?<%= pageQuery %>page=<%= currentPage + 1 %>">Next</a>
-                </li>
-            </ul>
-        </nav>
-    <% } %>
+<% var firstShown = total ? (currentPage - 1) * perPage + 1 : 0; %>
+<% var lastShown = Math.min(currentPage * perPage, total); %>
+<p class="small text-body-secondary mb-3" aria-live="polite">
+  <% if (total) { %>
+    Showing <%= firstShown.toLocaleString('en-US') %>–<%= lastShown.toLocaleString('en-US') %> of <%= total.toLocaleString('en-US') %> campgrounds<% if (search) { %> matching “<%= search %>”<% } %>
+  <% } else { %>
+    No campgrounds<% if (search) { %> matching “<%= search %>”<% } %>
+  <% } %>
+</p>
+
+<% if (campgrounds.length === 0) { %>
+  <div class="text-center py-5">
+    <i class="fas fa-search display-4 text-body-tertiary mb-3" aria-hidden="true"></i>
+    <h2 class="h5">Nothing matches that search</h2>
+    <p class="text-body-secondary">Try a different name, or browse everything.</p>
+    <a class="btn btn-outline-primary" href="/campgrounds">Show all campgrounds</a>
+  </div>
+<% } else { %>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+    <% campgrounds.forEach(function(campground){ %>
+      <div class="col">
+        <article class="card h-100 shadow-sm card-lift">
+          <div class="ratio ratio-4x3 rounded-top overflow-hidden">
+            <img src="<%= campground.image %>" class="card-img-top" alt="<%= campground.name %>" loading="lazy">
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <h2 class="h5 card-title mb-0 text-truncate" title="<%= campground.name %>"><%= campground.name %></h2>
+              <span class="badge rounded-pill text-bg-primary flex-shrink-0">$<%= campground.price %></span>
+            </div>
+            <div class="mb-3">
+              <% if (campground.rating === 0) { %>
+                <span class="small text-body-secondary">No reviews yet</span>
+              <% } else { %>
+                <span class="stars" aria-label="Rated <%= campground.rating.toFixed(1) %> out of 5">
+                  <% for (var i = 1; i <= 5; i++) { %><i class="fa<%= i <= Math.round(campground.rating) ? 's' : 'r' %> fa-star"></i><% } %>
+                </span>
+                <span class="small text-body-secondary ms-1"><%= campground.rating.toFixed(1) %></span>
+              <% } %>
+            </div>
+            <a class="btn btn-outline-primary mt-auto" href="/campgrounds/<%= campground._id %>">
+              View details <i class="fas fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+    <% }); %>
+  </div>
+<% } %>
+
+<% if (totalPages > 1) { %>
+  <% var pageQuery = search ? "search=" + encodeURIComponent(search) + "&" : ""; %>
+  <nav class="mt-4" aria-label="Campground pages">
+    <ul class="pagination justify-content-center">
+      <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+        <a class="page-link" href="/campgrounds?<%= pageQuery %>page=<%= currentPage - 1 %>" <%- currentPage <= 1 ? 'tabindex="-1" aria-disabled="true"' : '' %>>
+          <i class="fas fa-chevron-left me-1" aria-hidden="true"></i>Previous
+        </a>
+      </li>
+      <li class="page-item disabled">
+        <span class="page-link">Page <%= currentPage.toLocaleString('en-US') %> of <%= totalPages.toLocaleString('en-US') %></span>
+      </li>
+      <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+        <a class="page-link" href="/campgrounds?<%= pageQuery %>page=<%= currentPage + 1 %>" <%- currentPage >= totalPages ? 'tabindex="-1" aria-disabled="true"' : '' %>>
+          Next<i class="fas fa-chevron-right ms-1" aria-hidden="true"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+<% } %>
 
 <% include ../partials/footer %>

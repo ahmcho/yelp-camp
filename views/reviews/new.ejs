@@ -1,55 +1,39 @@
 <% include ../partials/header %>
+
 <div class="row justify-content-center">
-	<div class="col-md-12 text-center">
-            <h1>New Review: <%= campground.name %></h1>
+  <div class="col-md-10 col-lg-8 col-xl-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <p class="small text-body-secondary mb-1">Write a review</p>
+        <h1 class="h3 fw-bold mb-4"><%= campground.name %></h1>
+
+        <form action="/campgrounds/<%= campground._id %>/reviews" method="POST" class="needs-validation" novalidate>
+          <fieldset class="mb-4">
+            <legend class="form-label fs-6 mb-2">Your rating</legend>
+            <div class="star-rating position-relative" role="radiogroup">
+              <% [5, 4, 3, 2, 1].forEach(function(n){ %>
+                <input type="radio" id="rate-<%= n %>" name="review[rating]" value="<%= n %>" <%= n === 5 ? 'checked' : '' %>>
+                <label for="rate-<%= n %>" title="<%= n %> star<%= n === 1 ? '' : 's' %>">
+                  <i class="fas fa-star" aria-hidden="true"></i><span class="visually-hidden"><%= n %> star<%= n === 1 ? '' : 's' %></span>
+                </label>
+              <% }); %>
+            </div>
+          </fieldset>
+
+          <div class="form-floating mb-4">
+            <textarea class="form-control" id="review-text" name="review[text]" placeholder="Your review" required></textarea>
+            <label for="review-text">Your review</label>
+            <div class="invalid-feedback">Please write a few words about your visit.</div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <a class="btn btn-outline-secondary" href="/campgrounds/<%= campground._id %>">Cancel</a>
+            <button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane me-1"></i>Submit review</button>
+          </div>
+        </form>
+      </div>
     </div>
-        <div class="col-xs-12 col-md-6 col-lg-4">
-            <form action="/campgrounds/<%= campground._id %>/reviews" method="POST">
-                <div class="form-group">
-                    <label for="rating">Leave a rating:</label>
-                    <fieldset class="starability-basic form-group" id="rating">
-                    <div>
-                    <input type="radio" id="first-rate5" name="review[rating]" value="5" checked />
-                    <label for="first-rate5" title="5 stars - Amazing">
-                        <%- '<span class="fas fa-star checked"></span>'.repeat(5) %>
-                    </label>
-                    </div>
-                    <div>
-                    <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-                    <label for="first-rate4" title="4 stars - Very good">
-                        <%- '<span class="fas fa-star checked"></span>'.repeat(4) %>
-                    </label>
-                    </div>
-                    <div>
-                    <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-                    <label for="first-rate3" title="3 stars - Average">
-                        <%- '<span class="fas fa-star checked"></span>'.repeat(3) %>
-                    </label>
-                    </div>
-                    <div>
-                    <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-                    <label for="first-rate2" title="2 stars - Not good">
-                        <%- '<span class="fas fa-star checked"></span>'.repeat(2) %>
-                    </label>
-                    </div>
-                    <div>
-                    <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-                    <label for="first-rate1" title="1 star - Terrible">
-                        <%- '<span class="fas fa-star checked"></span>'.repeat(1) %>
-                    </label>
-                </div>
-                        
-                    </fieldset>
-                </div>
-                <div class="form-group">
-                    <textarea class="form-control" type="text" name="review[text]" placeholder="Write a review for this campground..." rows="5"></textarea>
-                </div>
-                <div class="form-group">
-                    <button class="btn btn-primary btn-block">Submit a Review</button>
-                </div>
-            </form>
-            <a href="/campgrounds/<%= campground._id %>">Go Back</a>
-        </div>
-    </div>
+  </div>
 </div>
+
 <% include ../partials/footer %>

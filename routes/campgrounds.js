@@ -23,7 +23,7 @@ router.get("/", function(req, res){
         var currentPage = Math.min(requestedPage, totalPages);
         // only the fields the index page shows, as plain objects
         Campground.find(query)
-            .select("name image rating")
+            .select("name image price rating")
             .sort({_id: -1})
             .skip((currentPage - 1) * PER_PAGE)
             .limit(PER_PAGE)
@@ -41,6 +41,8 @@ router.get("/", function(req, res){
                     campgrounds: campgrounds,
                     noMatch: noMatch,
                     search: search,
+                    total: count,
+                    perPage: PER_PAGE,
                     currentPage: currentPage,
                     totalPages: totalPages,
                     page: 'campgrounds'
@@ -82,12 +84,14 @@ Campground.findById(req.params.id).populate("comments").populate({
 	path: "reviews",
 	options: {sort: {createdAt: -1}}
 }).exec(function(err,foundCampground){
-		if(err){
-			console.log(err);
-		} else {
-			console.log(foundCampground);
-			res.render("campgrounds/show", {campground: foundCampground});
+		if(err || !foundCampground){
+			if(err){
+				console.log(err);
+			}
+			req.flash("error", "Campground not found");
+			return res.redirect("/campgrounds");
 		}
+		res.render("campgrounds/show", {campground: foundCampground});
 	});
 });
 

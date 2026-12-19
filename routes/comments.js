@@ -22,8 +22,10 @@ router.get("/new", middleware.isLoggedIn, function(req,res){
 router.post("/", middleware.isLoggedIn, function(req,res){
 	//look up campground using ID
 	Campground.findById(req.params.id, function(err, campground){
-		if(err){
-			console.log(err);
+		if(err || !campground){
+			if(err){
+				console.log(err);
+			}
 			res.redirect("/campgrounds");
 		} else {
 

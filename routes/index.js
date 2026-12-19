@@ -196,17 +196,23 @@ router.post("/reset/:token", function(req, res){
 //user's profile route
 router.get("/users/:id", function(req,res){
 	User.findById(req.params.id, function(err, foundUser){
-		if(err){
-			req.flash("error", err.message);
-			res.redirect("/");
+		if(err || !foundUser){
+			req.flash("error", err ? err.message : "User not found");
+			return res.redirect("/campgrounds");
 		}
-		//We search for a user's campgrounds in database and pass the returned values to users/show as object
-		Campground.find().where('author.id').equals(foundUser._id).exec(function(err, campgrounds){
+		// show the newest campgrounds only; the page links to the full list via the count
+		Campground.find({'author.id': foundUser._id}).select("name image price rating").sort({_id: -1}).limit(24).lean().exec(function(err, campgrounds){
 			if(err){
 				req.flash("error", err.message);
-				res.redirect("/");
+				return res.redirect("/campgrounds");
 			}
-			res.render("users/show", {user: foundUser, campgrounds: campgrounds});
+			Campground.countDocuments({'author.id': foundUser._id}, function(err, total){
+				if(err){
+					req.flash("error", err.message);
+					return res.redirect("/campgrounds");
+				}
+				res.render("users/show", {user: foundUser, campgrounds: campgrounds, total: total});
+			});
 		});
 	});
 });

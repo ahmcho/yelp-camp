@@ -1,15 +1,35 @@
-   </div><!-- /.container -->
-        <footer class="footer">
-          <div class="container">
-            <p class="text-muted">&copy; YelpCamp 2019 | <a href="/campgrounds">Home</a> | <a href="/campgrounds/new">New Campground</a></p>
+    </main>
+
+    <footer class="footer mt-auto py-3 bg-body border-top">
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-body-secondary">
+        <span>&copy; <%= new Date().getFullYear() %> YelpCamp</span>
+        <nav class="d-flex gap-3" aria-label="Footer">
+          <a class="link-secondary link-underline-opacity-0 link-underline-opacity-75-hover" href="/campgrounds">Campgrounds</a>
+          <% if (currentUser) { %>
+            <a class="link-secondary link-underline-opacity-0 link-underline-opacity-75-hover" href="/campgrounds/new">New campground</a>
+          <% } %>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Confirmation dialog for destructive actions (used by forms with data-confirm) -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="confirmModalLabel">Are you sure?</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-        </footer>
-<!-- Bootstrap and its dependencies !-->
-<script
-  src="https://code.jquery.com/jquery-3.4.1.min.js"
-  integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo="
-  crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-</body>
+          <div class="modal-body" id="confirmModalBody"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmModalOk"><i class="fas fa-trash me-1"></i>Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="/javascripts/main.js"></script>
+  </body>
 </html>

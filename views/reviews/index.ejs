@@ -1,65 +1,50 @@
 <% include ../partials/header %>
+<% var alreadyReviewed = !!(currentUser && campground.reviews.some(function (review) { return review.author && review.author.id && review.author.id.equals(currentUser._id); })); %>
 
-<div class="container">
-    <div class="row">
-        <div class="col-md-12">
-            <h1 style="text-align: center">Review Page: <%= campground.name %></h1>
-            <a href="/campgrounds/<%= campground._id %>">Go back to the campground page</a>
-            <div class="thumbnail">
-                <div class="caption-full">
-                    <% if (campground.rating === 0) { %>
-                    <h5>
-                        <em>No reviews yet.</em>
-                    </h5>
-                    <% } else { %>
-                    <p>
-                        <span class="fa fa-star checked"></span>
-                        <span class="fa fa-star <% if (campground.rating > 1.5) { %> checked <% } %>"></span>
-                        <span class="fa fa-star <% if (campground.rating > 2.5) { %> checked <% } %>"></span>
-                        <span class="fa fa-star <% if (campground.rating > 3.5) { %> checked <% } %>"></span>
-                        <span class="fa fa-star <% if (campground.rating > 4.5) { %> checked <% } %>"></span>
-                        <em>(total reviews: <%= campground.reviews.length %>)</em>
-                    </p>
-                    <p>
-                        Current campground rating: <strong><%= campground.rating.toFixed(2) %></strong>
-                    </p>
-                    <p><h4>All reviews for this campground:</h4></p>
-                    <hr style="margin-top: 0;">
-                    <% campground.reviews.forEach(function(review){ %>
-                    <div class="row">
-                        <div class="col-md-3">
-                            <%- '<span class="fa fa-star checked"></span>'.repeat(review.rating) %><%- '<span class="fa fa-star"></span>'.repeat(5 - review.rating) %>
-                            <div>Review by: <strong><%= review.author.username %></strong></div>
-                            <span><em><%= review.updatedAt.toDateString() %></em></span>
-                        </div>
-                        <div class="col-md-9">
-                            <p style="text-align: justify; word-wrap: break-word;">
-                                <%= review.text %>
-                            </p>
-                            <% if(currentUser && review.author.id.equals(currentUser._id)){ %>
-                            <a class="btn btn-xs btn-warning"
-                               href="/campgrounds/<%=campground._id %>/reviews/<%=review._id %>/edit"><i class="far fa-edit"></i> Edit</a>
-                            <form class="delete-form" action="/campgrounds/<%=campground._id %>/reviews/<%=review._id %>?_method=DELETE" method="POST">
-                                <button class="btn btn-xs btn-danger deleteReview"><i class="fas fa-trash"></i> Delete</button>
-                            </form>
-                            <% } %>
-                        </div>
-                    </div>
-                    <hr>
-                    <% }); %>
-                    <% } %>
-                    <div>
-                        <a class="btn btn-primary <% if (currentUser && campground.reviews.some(function (review) {return review.author.id.equals(currentUser._id)})) { %> disabled <% } %>" href="/campgrounds/<%= campground._id %>/reviews/new">
-                            Write a New Review</a>
-                    </div>
-                    <div style="margin-top: 10px;">
-                        <a class="btn btn-default" href="/campgrounds/<%= campground._id %>"><i class="fa fa-arrow-left"></i> Go back</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--Review section-->
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/campgrounds">Campgrounds</a></li>
+    <li class="breadcrumb-item"><a href="/campgrounds/<%= campground._id %>"><%= campground.name %></a></li>
+    <li class="breadcrumb-item active" aria-current="page">Reviews</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Reviews</h1>
+    <p class="text-body-secondary mb-0">
+      <%= campground.name %> ·
+      <% if (campground.rating === 0) { %>
+        no ratings yet
+      <% } else { %>
+        <span class="stars" aria-label="Rated <%= campground.rating.toFixed(1) %> out of 5">
+          <% for (var i = 1; i <= 5; i++) { %><i class="fa<%= i <= Math.round(campground.rating) ? 's' : 'r' %> fa-star"></i><% } %>
+        </span>
+        <%= campground.rating.toFixed(1) %>
+      <% } %>
+      · <%= campground.reviews.length %> review<%= campground.reviews.length === 1 ? '' : 's' %>
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-shrink-0">
+    <a class="btn btn-outline-secondary" href="/campgrounds/<%= campground._id %>"><i class="fas fa-arrow-left me-1"></i>Back to campground</a>
+    <% if (currentUser) { %>
+      <a class="btn btn-primary <%= alreadyReviewed ? 'disabled' : '' %>" href="/campgrounds/<%= campground._id %>/reviews/new" <%- alreadyReviewed ? 'tabindex="-1" aria-disabled="true"' : '' %>><i class="fas fa-star me-1"></i>Write a review</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <% if (campground.reviews.length === 0) { %>
+    <div class="card-body p-4 text-body-secondary">No reviews yet.</div>
+  <% } else { %>
+    <ul class="list-group list-group-flush">
+      <% campground.reviews.forEach(function(review){ %>
+        <li class="list-group-item p-4">
+          <%- include('../partials/review', {review: review, campground: campground, currentUser: currentUser}) %>
+        </li>
+      <% }); %>
+    </ul>
+  <% } %>
 </div>
 
 <% include ../partials/footer %>
